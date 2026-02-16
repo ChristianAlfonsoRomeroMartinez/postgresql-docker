@@ -1,0 +1,28 @@
+version: '3.9'
+services:
+  postgres:
+    #ultima version estable de postgres
+    image: postgres:18.2 
+    container_name: postgresproyect
+    restart: always
+    ports:
+      - "5440:5432"
+      #En caso de falla, se puede colocar 543#:5432
+      # ####:5432 puerto en nuestro pc : puerto en el contenedor (no cambia)
+    environment:
+      #datos de acceso (suelen ubicarsen como variables de entorno)
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    volumes:
+      # Scripts de inicialización 
+      # 1. Crear tablas
+      - ./postgres_data/example.sql:/docker-entrypoint-initdb.d/01-init.sql
+      # 2. Insertar datos
+      - ./postgres_data/data.sql:/docker-entrypoint-initdb.d/02-seed.sql
+      
+      # Persistencia de datos (volumen gestionado por Docker para no mezclar con scripts)
+      - postgres_data_vol:/var/lib/postgresql/data
+
+volumes:
+  postgres_data_vol:
